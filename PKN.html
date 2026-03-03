@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz UTS PPKn</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#4e73df,#1cc88a);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+.quiz-container{
+    background:white;
+    width:90%;
+    max-width:700px;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+    text-align:center;
+}
+h2{margin-top:0;}
+button{
+    display:block;
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    background:#4e73df;
+    color:white;
+    cursor:pointer;
+    font-size:14px;
+}
+button:hover{background:#2e59d9;}
+#scoreBoard{
+    margin-top:15px;
+    font-size:18px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+<h2>Quiz UTS PPKn Kelas VIII</h2>
+<p id="question"></p>
+<div id="answers"></div>
+<div id="scoreBoard"></div>
+<button onclick="restartQuiz()">Ulangi Quiz</button>
+</div>
+
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const quizData = [
+{q:"Identitas nasional berfungsi sebagai...",a:["Alat pemersatu bangsa","Simbol partai","Aturan sekolah","Budaya asing"],c:0},
+{q:"Faktor objektif pembentuk identitas nasional adalah...",a:["Kesamaan hobi","Wilayah kepulauan","Partai politik","Mode pakaian"],c:1},
+{q:"Pancasila bersifat...",a:["Statis","Dinamis","Tertutup","Terbatas"],c:1},
+{q:"Asal kata kebudayaan adalah...",a:["Cultura","Buddhi","Ethos","Mores"],c:1},
+{q:"Budaya nonmaterial berupa...",a:["Rumah adat","Keris","Nilai dan norma","Candi"],c:2},
+{q:"Contoh budaya material adalah...",a:["Norma","Rumah adat","Kepercayaan","Tradisi lisan"],c:1},
+{q:"Kearifan lokal berfungsi sebagai...",a:["Pedoman hidup","Tren global","Hiburan","Persaingan"],c:0},
+{q:"Contoh kearifan lokal adalah...",a:["Game online","Subak Bali","Film barat","Mall"],c:1},
+{q:"Budaya nasional bersumber dari...",a:["Budaya daerah","Budaya asing","Budaya modern","Budaya elit"],c:0},
+{q:"Perkembangan budaya nasional harus berdasarkan...",a:["Ekonomi","Pancasila","Tren","Mode"],c:1},
+{q:"UU Pemajuan Kebudayaan adalah...",a:["UU 20/2003","UU 5/2017","UU 23/2014","UU 12/2011"],c:1},
+{q:"Tradisi lisan termasuk warisan budaya...",a:["Tak benda","Benda","Modern","Digital"],c:0},
+{q:"Strategi pelestarian preventif adalah...",a:["Dokumentasi","Festival","Kompetisi","Promosi"],c:0},
+{q:"Keberagaman budaya dipengaruhi oleh...",a:["Geografis","Satu bahasa","Satu adat","Satu agama"],c:0},
+{q:"Sikap terhadap keberagaman adalah...",a:["Fanatik","Toleran","Diskriminatif","Egois"],c:1},
+{q:"Globalisasi dapat menyebabkan...",a:["Penguatan lokal","Hilangnya budaya lokal","Isolasi","Persatuan mutlak"],c:1},
+{q:"Integrasi nasional terwujud jika...",a:["Seragam","Toleran","Memaksa","Menolak beda"],c:1},
+{q:"Pelestarian melalui pendidikan adalah...",a:["Hapus seni","Muatan lokal","Blok internet","Impor budaya"],c:1},
+{q:"Semboyan persatuan adalah...",a:["Merdeka","Bhinneka Tunggal Ika","Tut Wuri","Nasionalisme"],c:1},
+{q:"Manuskrip termasuk budaya...",a:["Tak benda","Abstrak","Berwujud","Simbolik"],c:2},
+{q:"Permainan tradisional perlu dilestarikan karena...",a:["Modern","Nilai budaya","Impor","Tren"],c:1},
+{q:"Akulturasi berarti...",a:["Hilang total","Campur tanpa hilang asli","Dominasi","Konflik"],c:1},
+{q:"Contoh budaya nasional adalah...",a:["K-pop","Batik","Fast food","Anime"],c:1},
+{q:"Upaya pemerintah dalam budaya adalah...",a:["Larang adat","Kebijakan budaya","Hapus seni","Sentralisasi"],c:1},
+{q:"Kearifan lokal mencerminkan...",a:["Individualisme","Materialisme","Gotong royong","Hedonisme"],c:2},
+{q:"Identitas nasional memperkuat...",a:["Konflik","Disintegrasi","Persatuan","Perpecahan"],c:2},
+{q:"Tantangan era digital adalah...",a:["Minim teknologi","Dominasi global","Tanpa internet","Kurang budaya"],c:1},
+{q:"Sikap selektif berarti...",a:["Terima semua","Tolak semua","Saring nilai","Ikuti tren"],c:2},
+{q:"Budaya nonmaterial adalah...",a:["Candi","Keris","Lagu daerah","Rumah adat"],c:2},
+{q:"Perbedaan budaya jadi kekuatan jika...",a:["Diseragamkan","Dibandingkan","Dihargai","Dipaksakan"],c:2},
+{q:"Revitalisasi berarti...",a:["Hapus budaya","Hidupkan kembali","Tiru asing","Ganti adat"],c:1},
+{q:"Identitas nasional dinamis karena...",a:["Berubah total","Ikuti zaman tanpa hilang nilai","Asing","Tanpa dasar"],c:1},
+{q:"Keberagaman dijaga agar tidak terjadi...",a:["Persatuan","Integrasi","Disintegrasi","Pembangunan"],c:2},
+{q:"Partisipasi generasi muda adalah...",a:["Tinggalkan tradisi","Promosi budaya di medsos","Ejek budaya","Tiru asing"],c:1},
+{q:"Pelestarian budaya berarti...",a:["Menghapus","Menjaga dan merawat","Mengganti","Menjual"],c:1}
+];
+
+let currentQuestion=0;
+let score=0;
+
+function loadQuestion(){
+const q=quizData[currentQuestion];
+document.getElementById("question").textContent=(currentQuestion+1)+". "+q.q;
+const answersDiv=document.getElementById("answers");
+answersDiv.innerHTML="";
+q.a.forEach((ans,index)=>{
+const btn=document.createElement("button");
+btn.textContent=ans;
+btn.onclick=()=>checkAnswer(index);
+answersDiv.appendChild(btn);
+});
+}
+
+function checkAnswer(selected){
+if(selected===quizData[currentQuestion].c){
+score+=Math.floor(100/quizData.length);
+document.getElementById("correctSound").play();
+}else{
+document.getElementById("wrongSound").play();
+}
+currentQuestion++;
+if(currentQuestion<quizData.length){
+loadQuestion();
+}else{
+endQuiz();
+}
+}
+
+function endQuiz(){
+document.getElementById("question").textContent="Quiz Selesai!";
+document.getElementById("answers").innerHTML="";
+document.getElementById("scoreBoard").textContent="Nilai Akhir Kamu: "+score;
+}
+
+function restartQuiz(){
+currentQuestion=0;
+score=0;
+document.getElementById("scoreBoard").textContent="";
+loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
